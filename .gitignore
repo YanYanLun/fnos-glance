@@ -1,0 +1,29 @@
+# 飞牛官方打包工具，体积大，README 里给下载地址即可
+fnpack*
+FNPServer*
+
+# 历史版本安装包，只保留最新的
+com.xiang.fnosmon_1.0.[0-4].fpk
+
+# 调试与日志
+*.log
+串口日志_*.txt
+
+# 系统垃圾文件
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Arduino 构建产物
+build/
+.pio/
+
+# 临时文件
+*.bak
+*.orig

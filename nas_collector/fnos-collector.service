@@ -1,0 +1,15 @@
+[Unit]
+Description=fnOS status JSON collector for ESP8266 display
+After=network.target
+
+[Service]
+Type=simple
+# 若脚本存放路径不同，改下面这行
+ExecStart=/usr/bin/python3 /opt/fnos-collector/fnos_status.py
+Restart=always
+RestartSec=3
+# 采集 /proc、/sys 无需 root；如温度读取受限可改为 root
+User=root
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,13 @@
+{
+  ".url": {
+    "com.xiang.fnosmon.main": {
+      "title": "NAS 监控",
+      "icon": "images/icon-{0}.png",
+      "type": "url",
+      "protocol": "http",
+      "port": "5234",
+      "url": "/",
+      "allUsers": true
+    }
+  }
+}

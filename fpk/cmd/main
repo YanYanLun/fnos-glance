@@ -1,0 +1,69 @@
+#!/bin/bash
+# NAS 监控应用启停 / 状态检查
+PID_FILE="${TRIM_PKGVAR}/app.pid"
+APP_SCRIPT="${TRIM_APPDEST}/fnosmon.py"
+LOG_FILE="${TRIM_PKGVAR}/app.log"
+PORT="${TRIM_SERVICE_PORT:-5234}"
+PY_BIN="$(command -v python3 || echo /usr/bin/python3)"
+
+# 端口是否真的能连上（比 kill -0 更可靠：进程活着不代表服务还在干活）
+port_ready() {
+  (exec 3<>"/dev/tcp/127.0.0.1/${PORT}") >/dev/null 2>&1
+}
+
+pid_alive() {
+  [ -n "$1" ] && kill -0 "$1" 2>/dev/null
+}
+
+stop_all() {
+  if [ -f "$PID_FILE" ]; then
+    local pid
+    pid=$(tr -d '[:space:]' < "$PID_FILE" 2>/dev/null)
+    if pid_alive "$pid"; then
+      kill "$pid" 2>/dev/null
+      for i in $(seq 1 15); do pid_alive "$pid" || break; sleep 0.2; done
+      if pid_alive "$pid"; then kill -9 "$pid" 2>/dev/null; fi
+    fi
+    rm -f "$PID_FILE"
+  fi
+  # 兜底：pid 文件丢失或记录错时，清掉残留实例，避免旧进程占着端口
+  pkill -f "$APP_SCRIPT" 2>/dev/null
+  sleep 0.3
+}
+
+case "$1" in
+  start)
+    stop_all
+    if [ ! -f "$APP_SCRIPT" ]; then
+      echo "脚本缺失: $APP_SCRIPT" >&2
+      exit 1
+    fi
+    # 日志超过 1MB 轮转一次，避免无限增长
+    if [ -f "$LOG_FILE" ] && [ "$(stat -c %s "$LOG_FILE" 2>/dev/null || echo 0)" -gt 1048576 ]; then
+      mv -f "$LOG_FILE" "$LOG_FILE.1"
+    fi
+    # -u：日志实时落盘，崩溃时不留空日志
+    nohup "$PY_BIN" -u "$APP_SCRIPT" >> "$LOG_FILE" 2>&1 &
+    echo $! > "$PID_FILE"
+    # 等到端口真正可连才算启动成功，最多 6 秒
+    for i in $(seq 1 24); do
+      if port_ready; then exit 0; fi
+      sleep 0.25
+    done
+    echo "启动后 6 秒内端口 $PORT 未就绪，见日志 $LOG_FILE" >&2
+    exit 1
+    ;;
+  stop)
+    stop_all
+    exit 0
+    ;;
+  status)
+    if [ -f "$PID_FILE" ] && pid_alive "$(tr -d '[:space:]' < "$PID_FILE")" && port_ready; then
+      exit 0
+    fi
+    exit 3
+    ;;
+  *)
+    exit 1
+    ;;
+esac

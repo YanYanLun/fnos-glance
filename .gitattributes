@@ -1,0 +1,15 @@
+* text=auto
+
+# NAS 侧脚本必须 LF，否则 shell 报 bad interpreter
+fpk/cmd/* text eol=lf
+fpk/config/* text eol=lf
+*.sh text eol=lf
+*.service text eol=lf
+*.py text eol=lf
+*.ino text eol=lf
+
+# 二进制
+*.png binary
+*.PNG binary
+*.fpk binary
+*.tgz binary

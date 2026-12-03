@@ -1,0 +1,14 @@
+appname=com.xiang.fnosmon
+version=1.0.5
+display_name=NAS 监控
+desc=NAS 监控后端：CPU/内存/多磁盘/负载/Swap/温度/网速，提供 JSON 接口与状态网页
+platform=x86
+source=thirdparty
+maintainer=xiang
+distributor=xiang
+service_port=5234
+checkport=true
+os_min_version=0.9.0
+desktop_uidir=ui
+desktop_applaunchname=com.xiang.fnosmon.main
+ctl_stop=true
