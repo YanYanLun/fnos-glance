@@ -1,6 +1,13 @@
-# ESP8266 + 240×240 屏 监控飞牛 fnOS
+# fnos-glance · ESP8266 + 240×240 屏监控飞牛 fnOS
 
 ESP8266 通过 WiFi 连接局域网内的飞牛 NAS，实时显示 **CPU 占用/温度、内存、磁盘、上下行网速、运行时长**。
+## 运行效果
+
+| 主界面 | 详情页 |
+|---|---|
+| <img src="assets/screenshot-main.png" width="240" alt="主界面"> | <img src="assets/screenshot-detail.png" width="240" alt="详情页"> |
+
+实拍自 240×240 ST7789 屏。首页放 CPU / 内存 / 磁盘 / 温度 / 上下行网速 / 运行时长，按 K1 翻到第二页看内存与磁盘容量、系统负载、Swap。
 
 ## 工作原理
 
